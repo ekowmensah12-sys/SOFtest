@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GY Amsterdam - State of the Flock</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#f0f4f0;color:#1a2e1a}
+header{background:#2d6a2d;color:#fff;padding:0 32px;display:flex;align-items:center;height:80px}
+.sheep{font-size:42px;margin-right:14px}
+.header-title h1{font-size:32px;font-weight:700}
+.header-title p{font-size:14px;opacity:.75}
+.layout{display:grid;grid-template-columns:300px 1fr;min-height:calc(100vh - 80px)}
+.sidebar{background:#fff;border-right:2px solid #c8ddc8;padding:20px;overflow-y:auto;max-height:calc(100vh - 80px)}
+.slabel{font-size:16px;font-weight:800;color:#2d6a2d;text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:8px}
+.ssec{margin-bottom:16px}
+select,input[type=text],input[type=number],input[type=date],input[type=url],input[type=month]{width:100%;padding:8px 10px;border:1px solid #c8ddc8;border-radius:7px;font-size:13px;font-family:inherit;background:#fafefa;color:#1a2e1a;outline:none}
+#areaFilter{font-size:15px;padding:10px;font-weight:600;border:2px solid #2d6a2d;border-radius:8px;background:#f0f7f0}
+.btn{width:100%;padding:10px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;border:none;font-family:inherit;margin-top:6px}
+.btn-green{background:#2d6a2d;color:#fff}
+.btn-red{background:#fff;color:#c0392b;border:1px solid #e8c0bc}
+.btn-outline{background:#fff;color:#2d6a2d;border:1px solid #c8ddc8}
+.mlist{max-height:220px;overflow-y:auto;border:1px solid #d4e6d4;border-radius:7px}
+.mitem{padding:12px 14px;font-size:15px;cursor:pointer;border-bottom:1px solid #eef5ee;display:flex;align-items:center;justify-content:space-between}
+.mitem:last-child{border-bottom:none}
+.mitem:hover,.mitem.active{background:#f0f7f0}
+.mitem.active{font-weight:700;background:#e8f5e8}
+.mnum{font-size:13px;color:#5a8a5a;font-weight:600}
+.abadge{font-size:11px;padding:3px 8px;border-radius:10px;font-weight:600}
+.az{background:#e8f5e8;color:#2d6a2d}.azo{background:#e8f0ff;color:#2d4a8a}
+.content{padding:22px;overflow-y:auto;max-height:calc(100vh - 80px)}
+.tabs{display:flex;gap:6px;margin-bottom:20px;background:#fff;border-radius:12px;padding:5px;border:1px solid #d4e6d4}
+.tab{padding:11px 24px;border-radius:9px;font-size:15px;font-weight:600;cursor:pointer;border:none;background:transparent;color:#4a7a4a;font-family:inherit}
+.tab.active{background:#2d6a2d;color:#fff}
+.card{background:#fff;border-radius:12px;border:1px solid #d4e6d4;padding:20px;margin-bottom:14px}
+.ctitle{font-size:17px;font-weight:700;color:#2d6a2d;margin-bottom:14px}
+.fg{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.fg label{font-size:12px;font-weight:700;color:#4a7a4a;text-transform:uppercase;letter-spacing:.4px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.full{grid-column:1/-1}
+.avcircle{width:100px;height:100px;border-radius:50%;background:#2d6a2d;color:#fff;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700;flex-shrink:0}
+.avatar-area{display:flex;align-items:flex-start;gap:14px;padding:14px;background:#f0f7f0;border-radius:12px;border:1px dashed #9ec49e;margin-bottom:14px}
+.score-bar{background:#fff;border:1px solid #d4e6d4;border-radius:10px;padding:18px 20px;margin-bottom:14px;display:flex;align-items:center;gap:20px;position:sticky;top:0;z-index:5;background:#fff}
+.score-num{font-size:52px;font-weight:700;color:#2d6a2d;min-width:80px;text-align:center}
+.score-label{font-size:14px;color:#7a9a7a;font-weight:600;text-align:center}
+.score-bar-outer{flex:1;height:20px;background:#eef5ee;border-radius:10px;overflow:hidden}
+.score-bar-inner{height:100%;border-radius:10px;transition:width .4s}
+.level-badge{padding:6px 14px;border-radius:20px;font-size:16px;font-weight:700;margin-left:10px}
+.kl1{background:#fde8d8;color:#7a3010}.kl2{background:#fff3cd;color:#7a5c00}
+.kl3{background:#d4edda;color:#1a5c2e}.kl4{background:#cce5ff;color:#1a3a5c}
+.review-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rgroup{background:#f8fdf8;border:1px solid #d4e6d4;border-radius:10px;padding:14px}
+.rgroup-title{font-size:13px;font-weight:800;color:#2d6a2d;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;padding-bottom:6px;border-bottom:2px solid #c8ddc8}
+.ritem{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eef5ee;font-size:14px}
+.ritem:last-child{border-bottom:none}
+.ritem input[type=checkbox]{width:20px;height:20px;accent-color:#2d6a2d;flex-shrink:0;cursor:pointer}
+.ritem label{flex:1;cursor:pointer}
+.pts{font-size:12px;font-weight:700;color:#4a7a4a;background:#e8f5e8;padding:2px 8px;border-radius:10px;flex-shrink:0}
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.scard{background:#fff;border-radius:10px;border:1px solid #d4e6d4;padding:13px;text-align:center}
+.snum{font-size:32px;font-weight:700;color:#2d6a2d}
+.slbl2{font-size:13px;color:#7a9a7a;margin-top:3px}
+.pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.pcol{border-radius:10px;border:1px solid #d4e6d4;overflow:hidden}
+.phead{padding:14px 16px;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:space-between}
+.ph1{background:#fde8d8;color:#7a3010;border-bottom:2px solid #e07030}
+.ph2{background:#fff3cd;color:#7a5c00;border-bottom:2px solid #d4a017}
+.ph3{background:#d4edda;color:#1a5c2e;border-bottom:2px solid #28a745}
+.ph4{background:#cce5ff;color:#1a3a5c;border-bottom:2px solid #0d6efd}
+.pcnt{background:rgba(0,0,0,.12);border-radius:20px;padding:2px 9px;font-size:13px}
+.pbody{padding:10px;background:#fff;min-height:80px;max-height:380px;overflow-y:auto}
+.pmember{padding:9px 11px;border-radius:7px;font-size:14px;margin-bottom:6px;border:1px solid #eef5ee;background:#fafefa;cursor:pointer}
+.pmember:hover{border-color:#9ec49e}
+.pm-name{font-weight:700;font-size:15px}
+.pm-meta{font-size:12px;color:#7a9a7a;margin-top:2px}
+.empty{text-align:center;padding:20px;color:#9aaa9a;font-size:13px}
+.toast{position:fixed;bottom:20px;right:20px;background:#2d6a2d;color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;font-weight:500;transform:translateY(80px);opacity:0;transition:all .3s;z-index:50}
+.toast.show{transform:translateY(0);opacity:1}
+@media print{
+  header,.sidebar,.tabs,.ssec,#exportBar,#areaManager,.fu-controls{display:none!important}
+  .layout{display:block!important}
+  .content{max-height:none!important;overflow:visible!important;padding:8px!important}
+  #tab-record,#tab-review,#tab-pipeline{display:none!important}
+  #tab-followup{display:block!important}
+  body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  @page{margin:10mm;size:A4 portrait}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="sheep">🐑</div>
+  <div class="header-title">
+    <h1>GY Amsterdam — State of the Flock</h1>
+    <p>Member Database &amp; Pastoral Overview</p>
+  </div>
+</header>
+<div class="layout">
+  <div class="sidebar">
+    <div class="ssec">
+      <label class="slabel">Filter by Area</label>
+      <select id="areaFilter" onchange="renderAll()"></select>
+    </div>
+    <div class="ssec">
+      <label class="slabel">Members</label>
+      <div class="mlist" id="memberList"></div>
+      <button class="btn btn-outline" onclick="newMember()">+ Add New Member</button>
+    </div>
+    <div class="ssec">
+      <button class="btn btn-green" onclick="saveMember()">💾 Save Member</button>
+      <button class="btn btn-red" onclick="deleteMember()">🗑 Delete Member</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('record',this)">👤 Member Record</button>
+      <button class="tab" onclick="switchTab('review',this)">✅ Monthly Review</button>
+      <button class="tab" onclick="switchTab('pipeline',this)">📊 Pipeline</button>
+      <button class="tab" onclick="switchTab('followup',this)">📋 Follow Up</button>
+    </div>
+
+    <!-- MEMBER RECORD -->
+    <div id="tab-record">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start">
+        <div class="card">
+          <div class="ctitle">🐑 Member Profile</div>
+          <div class="avatar-area">
+            <div class="avcircle" id="avatarCircle">?</div>
+            <div style="flex:1">
+              <div style="margin-bottom:6px">
+                <div style="font-size:11px;font-weight:700;color:#4a7a4a;text-transform:uppercase;margin-bottom:3px">First Name</div>
+                <input type="text" id="firstName" oninput="updateAvatar()" style="font-size:18px;font-weight:700;padding:5px 10px">
+              </div>
+              <div style="margin-bottom:6px">
+                <div style="font-size:11px;font-weight:700;color:#4a7a4a;text-transform:uppercase;margin-bottom:3px">Surname</div>
+                <input type="text" id="surname" oninput="updateAvatar()" style="font-size:18px;font-weight:700;padding:5px 10px">
+              </div>
+              <div>
+                <div style="font-size:11px;font-weight:700;color:#4a7a4a;text-transform:uppercase;margin-bottom:3px">Social Media</div>
+                <input type="url" id="socialMedia" placeholder="https://instagram.com/username" style="font-size:13px">
+              </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0">
+              <div style="font-size:10px;font-weight:700;color:#4a7a4a;text-transform:uppercase">Member No.</div>
+              <div style="font-size:26px;font-weight:700;color:#2d6a2d" id="memberNumDisplay">---</div>
+            </div>
+          </div>
+          <div class="fgrid">
+            <div class="fg"><label>Age</label><input type="number" id="age" min="1" max="120"></div>
+            <div class="fg"><label>Date of Birth</label><input type="date" id="dob" onchange="calcAge()"></div>
+            <div class="fg full"><label>Address</label><input type="text" id="address"></div>
+            <div class="fg"><label>Area</label><select id="area"></select></div>
+            <div class="fg"><label>Bacenta Shepherd</label>
+              <select id="bacentaShepherd">
+                <option value="">-- Select Shepherd --</option>
+                <option>BRog</option><option>Favour</option><option>Jonathan</option>
+                <option>LP Becks</option><option>LP Jo</option><option>Mansa</option>
+                <option>Theo</option><option>Vakai</option>
+              </select>
+            </div>
+            <div class="fg full"><label>Commitment Level</label>
+              <div id="commitmentDisplay" style="padding:8px 10px;border:1px solid #c8ddc8;border-radius:7px;font-size:14px;background:#f0f7f0;color:#2d6a2d;font-weight:700;min-height:36px;display:flex;align-items:center">—</div>
+              <input type="hidden" id="commitment" value="1">
+            </div>
+          </div>
+        </div>
+        <div id="memberSummaryPanel" class="card" style="display:none">
+          <div class="ctitle">📊 Member Summary</div>
+          <div id="memberSummaryContent"></div>
+        </div>
+        <div id="memberSummaryEmpty" class="card" style="display:flex;align-items:center;justify-content:center;min-height:300px;color:#9aaa9a;flex-direction:column;gap:8px">
+          <div style="font-size:40px">🐑</div><div>Select a member to see their summary</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MONTHLY REVIEW -->
+    <div id="tab-review" style="display:none">
+      <div id="reviewNoMember" class="card" style="text-align:center;padding:30px;color:#7a9a7a">Select a member to begin their monthly review</div>
+      <div id="reviewContent" style="display:none">
+        <div class="score-bar">
+          <div><div class="score-num" id="scoreNum">0</div><div class="score-label">/ 390 pts</div></div>
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;margin-bottom:6px">
+              <span style="font-size:26px;font-weight:700;color:#1a2e1a" id="scoreName">—</span>
+              <span class="level-badge kl1" id="scoreBadge">L1 Fairweather</span>
+            </div>
+            <div class="score-bar-outer"><div class="score-bar-inner" id="scoreBarInner" style="width:0%;background:#e07030"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;color:#9aaa9a;margin-top:6px">
+              <span>0</span><span>79</span><span>129</span><span>204</span><span>390</span>
+            </div>
+          </div>
+        </div>
+        <div class="review-grid">
+          <div class="rgroup"><div class="rgroup-title">☀️ Sunday Attendance</div>
+            <div class="ritem"><input type="checkbox" id="c_sun3m" onchange="calcScore()"><label for="c_sun3m">Attended past 3 months</label><span class="pts">1pt</span></div>
+            <div class="ritem"><input type="checkbox" id="c_sun1m" onchange="calcScore()"><label for="c_sun1m">Attended past month</label><span class="pts">1pt</span></div>
+            <div class="ritem"><input type="checkbox" id="c_sun1w" onchange="calcScore()"><label for="c_sun1w">Attended past week</label><span class="pts">3pt</span></div>
+          </div>
+          <div class="rgroup"><div class="rgroup-title">🏠 Bacenta Attendance</div>
+            <div class="ritem"><input type="checkbox" id="c_bac3m" onchange="calcScore()"><label for="c_bac3m">Attended past 3 months</label><span class="pts">1pt</span></div>
+            <div class="ritem"><input type="checkbox" id="c_bac1m" onchange="calcScore()"><label for="c_bac1m">Attended past month</label><span class="pts">1pt</span></div>
+            <div class="ritem"><input type="checkbox" id="c_bac1w" onchange="calcScore()"><label for="c_bac1w">Attended past week</label><span class="pts">3pt</span></div>
+          </div>
+          <div class="rgroup"><div class="rgroup-title">🤝 Friendships</div>
+            <div class="ritem"><input type="checkbox" id="c_fr1" onchange="calcScore()"><label for="c_fr1">Has one member friend</label><span class="pts">10pt</span></div>
+            <div class="ritem"><input type="checkbox" id="c_fr2" onchange="calcScore()"><label for="c_fr2">Has one leader friend</label><span class="pts">10pt</span></div>
+            <div class="ritem"><input type="checkbox" id="c_fr3" onchange="calcScore()"><label for="c_fr3">New friend in church this month</label><span class="pts">10pt</span></div>
+            <div class="ritem"><input type="checkbox" id="c_fr4" onchange="calcScore()"><label for="c_fr4">Active in a ministry team</label><span class="pts">20pt</span></div>
+            <div class="ritem"><input type="checkbox" id="c_fr5" onchange="calcScore()"><label for="c_fr5">Active friendship with a Bishop</label><span class="pts">50pt</span></div>
+          </div>
+          <div class="rgroup"><div class="rgroup-title">💬 Counselling &amp; Meetings</div>
+            <div class="ritem"><input type="checkbox" id="c_co1" onchange="calcScore()"><label for="c_co1">Had 1 IC with Ekow in past 3 months</label><span class="pts">10pt</span></div>
+            <div class="ritem"><input type="checkbox" id="c_co2" onchange="calcScore()"><label for="c_co2">Attended S.A.T or Leaders meeting</label><span class="pts">10pt</span></div>
+            <div class="ritem"><input type="checkbox" id="c_co3" onchange="calcScore()"><label for="c_co3">Received correction &amp; responded well</label><span class="pts">50pt</span></div>
+          </div>
+          <div class="rgroup"><div class="rgroup-title">🏕️ Camps &amp; Conferences</div>
+            <div class="ritem"><input type="checkbox" id="c_ca1" onchange="calcScore()"><label for="c_ca1">Attended Ams or NL camp (3 months)</label><span class="pts">20pt</span></div>
+            <div class="ritem"><input type="checkbox" id="c_ca2" onchange="calcScore()"><label for="c_ca2">Attending International Camp/Conference</label><span class="pts">30pt</span></div>
+          </div>
+          <div class="rgroup"><div class="rgroup-title">🙏 Spiritual State</div>
+            <div class="ritem"><input type="checkbox" id="c_cd1" onchange="calcScore()"><label for="c_cd1">Finished New Believers School</label><span class="pts">10pt</span></div>
+            <div class="ritem"><input type="checkbox" id="c_sp1" onchange="calcScore()"><label for="c_sp1">Free from worldly lifestyle</label><span class="pts">20pt</span></div>
+            <div class="ritem"><input type="checkbox" id="c_sp2" onchange="calcScore()"><label for="c_sp2">Committed prayer &amp; bible lifestyle</label><span class="pts">20pt</span></div>
+            <div class="ritem"><input type="checkbox" id="c_sp3" onchange="calcScore()"><label for="c_sp3">Listens to FL/BDHM weekly</label><span class="pts">20pt</span></div>
+            <div class="ritem"><input type="checkbox" id="c_sp4" onchange="calcScore()"><label for="c_sp4">Avid interest in Christian books</label><span class="pts">20pt</span></div>
+            <div class="ritem"><input type="checkbox" id="c_sp6" onchange="calcScore()"><label for="c_sp6">Praying in tongues</label><span class="pts">30pt</span></div>
+            <div class="ritem"><input type="checkbox" id="c_cd2" onchange="calcScore()"><label for="c_cd2">Governor</label><span class="pts">30pt</span></div>
+            <div class="ritem"><input type="checkbox" id="c_sp5" onchange="calcScore()"><label for="c_sp5">Active tithe payer</label><span class="pts">50pt</span></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:14px;align-items:flex-end">
+          <div style="flex:1"><label class="slabel" style="font-size:12px">Review Month</label>
+            <input type="month" id="reviewMonth" style="width:200px;margin-top:4px">
+          </div>
+          <button class="btn btn-green" style="width:auto;padding:9px 20px" onclick="saveReview()">💾 Save Review</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PIPELINE -->
+    <div id="tab-pipeline" style="display:none">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+        <div style="display:flex;gap:4px;background:#fff;border-radius:10px;padding:4px;border:1px solid #d4e6d4;flex:1" id="pipelineTabs"></div>
+        <button onclick="toggleAreaManager()" style="padding:7px 13px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid #c8ddc8;background:#fff;color:#2d6a2d;font-family:inherit">⚙️ Areas</button>
+        <button onclick="toggleExportBar()" style="padding:7px 16px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;border:none;background:#1a3a8a;color:#fff;font-family:inherit">🖨️ Export</button>
+      </div>
+      <div id="areaManager" style="display:none;background:#fff;border:1px solid #d4e6d4;border-radius:10px;padding:14px;margin-bottom:12px">
+        <div style="font-size:13px;font-weight:700;color:#2d6a2d;margin-bottom:10px">Manage Areas</div>
+        <div id="areaList" style="margin-bottom:10px"></div>
+        <div style="display:flex;gap:8px">
+          <input type="text" id="newAreaInput" placeholder="New area name..." style="flex:1">
+          <button onclick="addArea()" style="padding:7px 14px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:none;background:#2d6a2d;color:#fff;font-family:inherit">+ Add</button>
+        </div>
+      </div>
+      <div id="exportBar" style="display:none;background:#fff;border:1px solid #d4e6d4;border-radius:10px;padding:12px 16px;margin-bottom:12px">
+        <div style="font-size:11px;font-weight:700;color:#4a7a4a;text-transform:uppercase;margin-bottom:5px">Select Month</div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <div style="display:flex;gap:5px;flex-wrap:wrap" id="exportMonthBtns"></div>
+          <button onclick="window.print()" style="padding:8px 18px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;border:none;background:#1a3a8a;color:#fff;font-family:inherit">🖨️ Print PDF</button>
+        </div>
+      </div>
+      <div class="sgrid" id="statsGrid"></div>
+      <div class="pipeline" id="pipelineGrid"></div>
+    </div>
+
+    <!-- FOLLOW UP -->
+    <div id="tab-followup" style="display:none">
+      <div class="fu-controls card" style="margin-bottom:14px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <div style="font-size:18px;font-weight:800;color:#2d6a2d">📋 Follow Up Assignments</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+          <div>
+            <div style="font-size:12px;font-weight:800;color:#2d6a2d;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">📍 Area</div>
+            <div style="display:flex;gap:4px;flex-wrap:wrap" id="fu-area-btns"></div>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:800;color:#2d6a2d;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">📅 Month</div>
+            <div style="display:flex;gap:4px;flex-wrap:wrap" id="fu-month-btns"></div>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:800;color:#2d6a2d;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">🐑 Shepherd</div>
+            <div style="display:flex;gap:4px;flex-wrap:wrap" id="fu-shepherd-btns"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap">
+          <button onclick="exportFu('all')" style="padding:8px 14px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;border:none;background:#1a3a8a;color:#fff;font-family:inherit">🖨️ Export All</button>
+          <button onclick="exportFu(_fuArea)" style="padding:8px 14px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;border:none;background:#2d6a2d;color:#fff;font-family:inherit">🖨️ Export by Area</button>
+          <button onclick="exportFuByShepherd()" style="padding:8px 14px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;border:none;background:#7a3010;color:#fff;font-family:inherit">🖨️ Export by Shepherd</button>
+        </div>
+      </div>
+      <div id="followup-content"></div>
+    </div>
+
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const CHECKS=[
+  {id:'c_sun3m',pts:1},{id:'c_sun1m',pts:1},{id:'c_sun1w',pts:3},
+  {id:'c_bac3m',pts:1},{id:'c_bac1m',pts:1},{id:'c_bac1w',pts:3},
+  {id:'c_fr1',pts:10},{id:'c_fr2',pts:10},{id:'c_fr3',pts:10},{id:'c_fr4',pts:20},{id:'c_fr5',pts:50},
+  {id:'c_co1',pts:10},{id:'c_co2',pts:10},{id:'c_co3',pts:50},
+  {id:'c_ca1',pts:20},{id:'c_ca2',pts:30},
+  {id:'c_cd1',pts:10},{id:'c_sp1',pts:20},{id:'c_sp2',pts:20},{id:'c_sp3',pts:20},{id:'c_sp4',pts:20},
+  {id:'c_sp6',pts:30},{id:'c_cd2',pts:30},{id:'c_sp5',pts:50}
+];
+const LEVELS={
+  1:{label:'Fairweather',cls:'kl1',color:'#e07030'},
+  2:{label:'Situational',cls:'kl2',color:'#d4a017'},
+  3:{label:'Non-Situational',cls:'kl3',color:'#28a745'},
+  4:{label:'Marital',cls:'kl4',color:'#0d6efd'}
+};
+const SHEPHERDS=['BRog','Favour','Jonathan','LP Becks','LP Jo','Mansa','Theo','Vakai'];
+function scoreToLevel(s){if(s>=205)return 4;if(s>=130)return 3;if(s>=80)return 2;return 1;}
+function pad(n){return String(n).padStart(3,'0');}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+let members=JSON.parse(localStorage.getItem('sof_members')||'[]');
+let reviews=JSON.parse(localStorage.getItem('sof_reviews')||'{}');
+let areas=JSON.parse(localStorage.getItem('sof_areas')||'["Amsterdam Zuid","Amsterdam Zuidoost"]');
+let currentId=null,pipelineArea='all';
+let nextNum=members.length?Math.max(...members.map(m=>parseInt(m.num||0)))+1:1;
+let _fuArea='all',_fuMonth=null,_fuShepherd='all';
+function saveData(){try{localStorage.setItem('sof_members',JSON.stringify(members));localStorage.setItem('sof_reviews',JSON.stringify(reviews));}catch(e){toast('Storage full');}}
+function saveAreas(){localStorage.setItem('sof_areas',JSON.stringify(areas));}
+function renderAreaSelects(){
+  document.getElementById('areaFilter').innerHTML='<option value="all">All Areas</option>'+areas.map(a=>`<option value="${a}">${a}</option>`).join('');
+  document.getElementById('area').innerHTML=areas.map(a=>`<option value="${a}">${a}</option>`).join('');
+}
+function renderMemberList(){
+  const f=document.getElementById('areaFilter').value;
+  const filtered=f==='all'?members:members.filter(m=>m.area===f);
+  const list=document.getElementById('memberList');
+  if(!filtered.length){list.innerHTML='<div class="empty">No members</div>';return;}
+  list.innerHTML=filtered.map(m=>`<div class="mitem${m.id===currentId?' active':''}" onclick="loadMember('${m.id}')">
+    <span>${m.firstName||'—'} ${m.surname||''}<br><span class="mnum">#${m.num}</span></span>
+    <span class="abadge ${m.area==='Amsterdam Zuid'?'az':'azo'}">${m.area==='Amsterdam Zuid'?'Zuid':'Zuidoost'}</span>
+  </div>`).join('');
+}
+function loadMember(id){
+  const m=members.find(x=>x.id===id);if(!m)return;
+  currentId=id;
+  document.getElementById('firstName').value=m.firstName||'';
+  document.getElementById('surname').value=m.surname||'';
+  document.getElementById('age').value=m.age||'';
+  document.getElementById('dob').value=m.dob||m.birthday||'';
+  document.getElementById('socialMedia').value=m.socialMedia||'';
+  document.getElementById('address').value=m.address||'';
+  document.getElementById('area').value=m.area||areas[0]||'';
+  document.getElementById('bacentaShepherd').value=m.bacentaShepherd||'';
+  document.getElementById('commitment').value=m.commitment||'1';
+  updateCommitmentDisplay(m.commitment||'1');
+  document.getElementById('memberNumDisplay').textContent='#'+m.num;
+  updateAvatar();loadReviewForm(id);renderMemberList();renderMemberSummary(id);
+}
+function updateAvatar(){
+  const c=document.getElementById('avatarCircle');
+  const fn=document.getElementById('firstName').value;
+  const sn=document.getElementById('surname').value;
+  c.textContent=(fn?fn[0].toUpperCase():'')+(sn?sn[0].toUpperCase():'')||'?';
+}
+function updateCommitmentDisplay(lvl){
+  const lv=LEVELS[lvl];
+  const el=document.getElementById('commitmentDisplay');
+  if(el)el.textContent='Level '+lvl+' — '+lv.label;
+  document.getElementById('commitment').value=String(lvl);
+}
+function newMember(){
+  currentId=null;
+  ['firstName','surname','age','address','socialMedia'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('dob').value='';
+  document.getElementById('bacentaShepherd').value='';
+  const aEl=document.getElementById('area');if(aEl.options.length)aEl.selectedIndex=0;
+  updateCommitmentDisplay('1');
+  document.getElementById('memberNumDisplay').textContent='#'+pad(nextNum);
+  document.getElementById('avatarCircle').textContent='?';
+  document.getElementById('reviewNoMember').style.display='block';
+  document.getElementById('reviewContent').style.display='none';
+  document.getElementById('memberSummaryPanel').style.display='none';
+  document.getElementById('memberSummaryEmpty').style.display='flex';
+  renderMemberList();
+}
+function saveMember(){
+  const fn=document.getElementById('firstName').value.trim();
+  const sn=document.getElementById('surname').value.trim();
+  if(!fn&&!sn){toast('Enter at least a name');return;}
+  const data={firstName:fn,surname:sn,age:document.getElementById('age').value,
+    dob:document.getElementById('dob').value,address:document.getElementById('address').value,
+    area:document.getElementById('area').value,bacentaShepherd:document.getElementById('bacentaShepherd').value,
+    socialMedia:document.getElementById('socialMedia').value.trim(),commitment:document.getElementById('commitment').value};
+  if(currentId){const idx=members.findIndex(x=>x.id===currentId);members[idx]={...members[idx],...data};}
+  else{const nm={id:Date.now().toString(),num:pad(nextNum),...data};members.push(nm);currentId=nm.id;nextNum++;}
+  saveData();renderAll();toast('Member saved!');renderMemberSummary(currentId);
+}
+function deleteMember(){
+  if(!currentId){toast('Select a member first');return;}
+  const m=members.find(x=>x.id===currentId);
+  if(!confirm('Delete '+m.firstName+' '+m.surname+'?'))return;
+  members=members.filter(x=>x.id!==currentId);delete reviews[currentId];
+  currentId=null;saveData();newMember();renderAll();toast('Member deleted');
+}
+function calcAge(){
+  const v=document.getElementById('dob').value;if(!v)return;
+  const t=new Date(),b=new Date(v);
+  let a=t.getFullYear()-b.getFullYear();
+  const md=t.getMonth()-b.getMonth();
+  if(md<0||(md===0&&t.getDate()<b.getDate()))a--;
+  document.getElementById('age').value=a;
+}
+function loadReviewForm(id){
+  document.getElementById('reviewNoMember').style.display='none';
+  document.getElementById('reviewContent').style.display='block';
+  const m=members.find(x=>x.id===id);
+  document.getElementById('scoreName').textContent=((m.firstName||'')+(m.surname?' '+m.surname:'')).trim()||'—';
+  const now=new Date();
+  const mk=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  document.getElementById('reviewMonth').value=mk;
+  const saved=reviews[id]&&reviews[id][mk];
+  CHECKS.forEach(c=>{document.getElementById(c.id).checked=saved?!!(saved[c.id]):false;});
+  calcScore();
+}
+function calcScore(){
+  let score=0;CHECKS.forEach(c=>{if(document.getElementById(c.id).checked)score+=c.pts;});
+  const lvl=scoreToLevel(score);const lv=LEVELS[lvl];
+  document.getElementById('scoreNum').textContent=score;
+  document.getElementById('scoreBadge').className='level-badge '+lv.cls;
+  document.getElementById('scoreBadge').textContent='L'+lvl+' '+lv.label;
+  document.getElementById('scoreBarInner').style.width=Math.min(100,(score/390)*100)+'%';
+  document.getElementById('scoreBarInner').style.background=lv.color;
+  if(currentId){const m=members.find(x=>x.id===currentId);if(m){m.commitment=String(lvl);updateCommitmentDisplay(lvl);saveData();}}
+}
+function saveReview(){
+  if(!currentId){toast('Select a member first');return;}
+  const mk=document.getElementById('reviewMonth').value;if(!mk){toast('Select a month');return;}
+  if(!reviews[currentId])reviews[currentId]={};
+  const data={};CHECKS.forEach(c=>{data[c.id]=document.getElementById(c.id).checked;});
+  reviews[currentId][mk]=data;saveData();renderAll();toast('Review saved for '+mk);
+}
+function renderMemberSummary(id){
+  const m=members.find(x=>x.id===id);
+  if(!m){document.getElementById('memberSummaryPanel').style.display='none';document.getElementById('memberSummaryEmpty').style.display='flex';return;}
+  document.getElementById('memberSummaryPanel').style.display='block';
+  document.getElementById('memberSummaryEmpty').style.display='none';
+  const lv=LEVELS[m.commitment||1];
+  const mr=reviews[id]||{};const lm=Object.keys(mr).sort().reverse()[0];
+  let score=0;if(lm)CHECKS.forEach(c=>{if(mr[lm][c.id])score+=c.pts;});
+  document.getElementById('memberSummaryContent').innerHTML=
+    '<div style="text-align:center;padding:14px 0;border-bottom:1px solid #eef5ee;margin-bottom:14px">'+
+    '<div style="font-size:48px;font-weight:800;color:'+lv.color+';line-height:1">'+score+'</div>'+
+    '<div style="font-size:12px;color:#7a9a7a;margin-top:4px">Latest score / 390 pts</div>'+
+    '<div style="margin-top:8px"><span style="padding:5px 14px;border-radius:20px;font-size:13px;font-weight:700;background:'+lv.color+'22;color:'+lv.color+'">Level '+(m.commitment||1)+' — '+lv.label+'</span></div></div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+
+    '<div style="background:#f8fdf8;border-radius:8px;padding:10px;text-align:center"><div style="font-size:22px;font-weight:700;color:#2d6a2d">'+Object.keys(mr).length+'</div><div style="font-size:11px;color:#7a9a7a">Reviews done</div></div>'+
+    '<div style="background:#f8fdf8;border-radius:8px;padding:10px;text-align:center"><div style="font-size:22px;font-weight:700;color:#2d6a2d">'+(m.age||'—')+'</div><div style="font-size:11px;color:#7a9a7a">Age</div></div></div>'+
+    (m.bacentaShepherd?'<div style="margin-top:10px;font-size:13px;color:#4a7a4a;text-align:center"><strong>Shepherd:</strong> '+m.bacentaShepherd+'</div>':'')+
+    (m.socialMedia?'<div style="margin-top:8px;text-align:center"><a href="'+m.socialMedia+'" target="_blank" style="font-size:13px;color:#2d6a2d;font-weight:600;text-decoration:none">Social Media</a></div>':'')+
+    '<div style="margin-top:10px;font-size:12px;color:#7a9a7a;text-align:center">'+(lm?'Last reviewed: '+new Date(lm+'-01').toLocaleString('default',{month:'long',year:'numeric'}):'No reviews yet')+'</div>';
+}
+function renderPipelineTabs(){
+  const tabs=document.getElementById('pipelineTabs');
+  tabs.innerHTML=['all',...areas].map(a=>`<button onclick="setPipelineArea('${a}')" style="padding:10px 20px;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;border:none;font-family:inherit;background:${pipelineArea===a?'#2d6a2d':'transparent'};color:${pipelineArea===a?'#fff':'#4a7a4a'}">${a==='all'?'All Areas':a}</button>`).join('');
+}
+function setPipelineArea(a){pipelineArea=a;renderPipelineTabs();renderPipeline();}
+function renderPipeline(){
+  const filtered=pipelineArea==='all'?members:members.filter(m=>m.area===pipelineArea);
+  const byLevel={1:[],2:[],3:[],4:[]};filtered.forEach(m=>byLevel[m.commitment||1].push(m));
+  document.getElementById('statsGrid').innerHTML=
+    '<div class="scard"><div class="snum">'+filtered.length+'</div><div class="slbl2">Total</div></div>'+
+    '<div class="scard"><div class="snum" style="color:#e07030">'+byLevel[1].length+'</div><div class="slbl2">Fairweather</div></div>'+
+    '<div class="scard"><div class="snum" style="color:#28a745">'+(byLevel[3].length+byLevel[4].length)+'</div><div class="slbl2">Committed</div></div>'+
+    '<div class="scard"><div class="snum" style="color:#0d6efd">'+byLevel[4].length+'</div><div class="slbl2">Marital</div></div>';
+  const pl={1:'Fairweather',2:'Situational',3:'Non-Situational',4:'Marital'};
+  document.getElementById('pipelineGrid').innerHTML=[1,2,3,4].map(l=>
+    '<div class="pcol"><div class="phead ph'+l+'"><span>L'+l+' · '+pl[l]+'</span><span class="pcnt">'+byLevel[l].length+'</span></div>'+
+    '<div class="pbody">'+(byLevel[l].length?byLevel[l].map(m=>
+      '<div class="pmember" onclick="loadMember(''+m.id+'');switchTab('record',document.querySelectorAll('.tab')[0])">'+
+      '<div class="pm-name">'+( m.firstName||'—')+' '+(m.surname||'')+'</div>'+
+      '<div class="pm-meta">#'+m.num+' · '+m.area+'</div></div>').join(''):'<div class="empty">None</div>')+
+    '</div></div>').join('');
+}
+function toggleAreaManager(){const m=document.getElementById('areaManager');m.style.display=m.style.display==='block'?'none':'block';if(m.style.display==='block')renderAreaList();}
+function toggleExportBar(){const b=document.getElementById('exportBar');b.style.display=b.style.display==='block'?'none':'block';if(b.style.display==='block')renderExportMonthBtns();}
+let _exportMonth=null;
+function renderExportMonthBtns(){
+  const allM=[...new Set(Object.values(reviews).flatMap(r=>Object.keys(r)))].sort().reverse();
+  const now=new Date();const tm=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  if(!allM.includes(tm))allM.unshift(tm);if(!_exportMonth)_exportMonth=tm;
+  document.getElementById('exportMonthBtns').innerHTML=allM.map(m=>{
+    const d=new Date(m+'-01');const label=d.toLocaleString('default',{month:'long',year:'numeric'});const active=m===_exportMonth;
+    return '<button onclick="setExportMonth(''+m+'')" style="padding:6px 12px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;border:1px solid #c8ddc8;background:'+(active?'#2d6a2d':'#fff')+';color:'+(active?'#fff':'#4a7a4a')+'">'+label+'</button>';
+  }).join('');
+}
+function setExportMonth(m){_exportMonth=m;renderExportMonthBtns();}
+function renderAreaList(){
+  document.getElementById('areaList').innerHTML=areas.map((a,i)=>
+    '<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 10px;background:#f8fdf8;border:1px solid #d4e6d4;border-radius:7px;margin-bottom:6px;font-size:13px">'+
+    '<span>'+a+'</span><button onclick="removeArea('+i+')" style="background:none;border:none;cursor:pointer;color:#c0392b;font-weight:600">✕</button></div>').join('')||'<div style="font-size:12px;color:#9aaa9a">No areas yet</div>';
+}
+function addArea(){
+  const input=document.getElementById('newAreaInput');const val=input.value.trim();if(!val)return;
+  if(areas.includes(val)){toast('Already exists');return;}
+  areas.push(val);saveAreas();input.value='';renderAreaSelects();renderPipelineTabs();renderAreaList();
+}
+function removeArea(idx){
+  const name=areas[idx];if(members.some(m=>m.area===name)&&!confirm('Remove "'+name+'"?'))return;
+  areas.splice(idx,1);saveAreas();if(pipelineArea===name)pipelineArea='all';renderAreaSelects();renderPipelineTabs();renderAreaList();
+}
+function switchTab(name,btn){
+  ['record','review','pipeline','followup'].forEach(t=>{const el=document.getElementById('tab-'+t);if(el)el.style.display='none';});
+  const target=document.getElementById('tab-'+name);if(target)target.style.display='block';
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  if(name==='followup')renderFollowUp();
+}
+// FOLLOW UP
+function renderFuAreaBtns(){
+  const el=document.getElementById('fu-area-btns');if(!el)return;
+  el.innerHTML=['all',...areas].map(a=>'<button onclick="setFuArea(''+a+'')" style="padding:6px 12px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;border:1px solid #c8ddc8;background:'+(_fuArea===a?'#2d6a2d':'#fff')+';color:'+(_fuArea===a?'#fff':'#4a7a4a')+';">'+(a==='all'?'All':a)+'</button>').join('');
+}
+function renderFuMonthBtns(){
+  const el=document.getElementById('fu-month-btns');if(!el)return;
+  const allM=[...new Set(Object.values(reviews).flatMap(r=>Object.keys(r)))].sort().reverse();
+  const now=new Date();const tm=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  if(!allM.includes(tm))allM.unshift(tm);if(!_fuMonth)_fuMonth=tm;
+  el.innerHTML=allM.map(m=>{const d=new Date(m+'-01');const label=d.toLocaleString('default',{month:'short',year:'numeric'});const active=m===_fuMonth;
+    return '<button onclick="setFuMonth(''+m+'')" style="padding:6px 12px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;border:1px solid #c8ddc8;background:'+(active?'#2d6a2d':'#fff')+';color:'+(active?'#fff':'#4a7a4a')+';">'+label+'</button>';}).join('');
+}
+function renderFuShepherdBtns(){
+  const el=document.getElementById('fu-shepherd-btns');if(!el)return;
+  el.innerHTML=['all',...SHEPHERDS].map(s=>'<button onclick="setFuShepherd(''+s+'')" style="padding:6px 10px;border-radius:7px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;border:1px solid #c8ddc8;background:'+(_fuShepherd===s?'#2d6a2d':'#fff')+';color:'+(_fuShepherd===s?'#fff':'#4a7a4a')+';margin-bottom:3px">'+(s==='all'?'All':s)+'</button>').join('');
+}
+function setFuArea(a){_fuArea=a;renderFuAreaBtns();renderFollowUp();}
+function setFuMonth(m){_fuMonth=m;renderFuMonthBtns();renderFollowUp();}
+function setFuShepherd(s){_fuShepherd=s;renderFuShepherdBtns();renderFollowUp();}
+function exportFu(area){const prev=_fuArea;_fuArea=area;renderFollowUp();setTimeout(()=>{window.print();_fuArea=prev;renderFuAreaBtns();renderFollowUp();},300);}
+function exportFuByShepherd(){
+  const s=_fuShepherd;if(s==='all'){toast('Select a specific shepherd first');return;}
+  setTimeout(()=>window.print(),300);
+}
+function renderFollowUp(){
+  renderFuAreaBtns();renderFuMonthBtns();renderFuShepherdBtns();
+  const DAG_L1=[{t:'How To Be A Strong Christian'},{t:'Key Facts For Strong Christians'}];
+  const DAG_L2=[{t:'Quiet Time'},{t:'How To Pray'},{t:'It Is A Great Thing To Serve The Lord'},{t:'Many Are Called'}];
+  const DAG_L3=[{t:'The Megachurch'},{t:'What It Means To Be A Shepherd'},{t:'Transform Your Pastoral Ministry'}];
+  const books=arr=>'<div style="display:flex;flex-wrap:wrap;gap:5px">'+arr.map(b=>'<span style="display:inline-block;padding:3px 8px;background:#e8f5e8;border-radius:6px;font-size:11px;color:#2d6a2d;font-weight:600;border:1px solid #c8ddc8">'+b.t+'</span>').join('')+'</div>';
+  const memberRow=(m,level,idx)=>{
+    const num='<div style="width:26px;height:26px;border-radius:50%;background:'+(level===1?'#e07030':level===2?'#d4a017':'#28a745')+';color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">'+(idx+1)+'</div>';
+    const header='<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">'+num+'<div style="font-size:14px;font-weight:700">'+m.firstName+' '+m.surname+' <span style="font-size:11px;color:#7a9a7a;font-weight:400">#'+m.num+'</span></div></div>';
+    let checks='';
+    if(level===1){
+      checks='<div style="font-size:11px;font-weight:700;color:#4a7a4a;text-transform:uppercase;margin-bottom:4px">Strong Christian Camp</div>'+
+        '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px">'+
+        [1,2,3,4].map(w=>'<label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;background:#f8fdf8;padding:4px 6px;border-radius:5px;border:1px solid #d4e6d4"><input type="checkbox" style="width:14px;height:14px;accent-color:#2d6a2d"> Week '+w+'</label>').join('')+
+        '</div><label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type="checkbox" style="width:14px;height:14px;accent-color:#2d6a2d"> Holy Ghost Baptism</label>';
+    } else if(level===2){
+      checks='<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">'+
+        ['Quiet Time & Prayer Visitation','Intimate Counselling w/ Ekow','Joined a Sonta'].map(t=>'<label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;padding:4px 6px;background:#fffdf0;border-radius:5px;border:1px solid #fff3cd"><input type="checkbox" style="width:14px;height:14px;accent-color:#2d6a2d"> '+t+'</label>').join('')+
+        '</div>';
+    } else if(level===3){
+      checks='<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">'+
+        ['SAT 1 Day Camp','Macaneh on All Devices','Subscribed on All Devices','Has All BDHM Books'].map(t=>'<label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;padding:4px 6px;background:#f0fdf4;border-radius:5px;border:1px solid #d4edda"><input type="checkbox" style="width:14px;height:14px;accent-color:#2d6a2d"> '+t+'</label>').join('')+
+        '</div>';
+    }
+    return '<div style="border:1px solid #eef5ee;border-radius:8px;padding:10px;margin-bottom:7px;background:#fff">'+header+checks+'</div>';
+  };
+  const levelSection=(grp,level,title,bg,color,booksArr)=>{
+    if(!grp.length)return '';
+    const sorted=grp.slice().sort((a,b)=>(a.firstName||'').localeCompare(b.firstName||''));
+    return '<div style="margin-bottom:14px">'+
+      '<div style="font-size:14px;font-weight:800;background:'+bg+';color:'+color+';padding:8px 12px;border-radius:8px;margin-bottom:8px">'+title+' <span style="font-weight:400;font-size:12px">('+sorted.length+' member'+(sorted.length>1?'s':'')+')</span></div>'+
+      sorted.map((m,i)=>memberRow(m,level,i)).join('')+
+      '<div style="padding:8px 12px;background:#f8fdf8;border-radius:7px;border:1px solid #d4e6d4;margin-top:5px">'+
+      '<div style="font-size:11px;font-weight:700;color:#4a7a4a;text-transform:uppercase;margin-bottom:4px">Supporting Material — Bishop Dag Heward-Mills</div>'+
+      books(booksArr)+'</div></div>';
+  };
+  let out='';
+  const activeShepherds=_fuShepherd==='all'?SHEPHERDS:[_fuShepherd];
+  activeShepherds.forEach(shepherd=>{
+    const sm=members.filter(m=>m.bacentaShepherd===shepherd&&['1','2','3'].includes(m.commitment||'1')&&(_fuArea==='all'||m.area===_fuArea));
+    if(!sm.length)return;
+    const l1=sm.filter(m=>m.commitment==='1'),l2=sm.filter(m=>m.commitment==='2'),l3=sm.filter(m=>m.commitment==='3');
+    out+='<div style="background:#fff;border-radius:14px;border:2px solid #2d6a2d;overflow:hidden;margin-bottom:20px">'+
+      '<div style="background:#2d6a2d;padding:14px 20px;display:flex;align-items:center;gap:12px">'+
+      '<div style="font-size:28px">🐑</div>'+
+      '<div><div style="font-size:11px;font-weight:600;color:rgba(255,255,255,.7);text-transform:uppercase;letter-spacing:1px">Bacenta Shepherd</div>'+
+      '<div style="font-size:24px;font-weight:800;color:#fff">'+shepherd+'</div></div></div>'+
+      '<div style="padding:18px">'+
+      levelSection(l1,1,'Level 1 — Strong Christian Training','#fde8d8','#7a3010',DAG_L1)+
+      levelSection(l2,2,'Level 2 — Bible School Training','#fff3cd','#7a5c00',DAG_L2)+
+      levelSection(l3,3,'Level 3 — Shepherds Training','#d4edda','#1a5c2e',DAG_L3)+
+      '</div></div>';
+  });
+  const unassigned=members.filter(m=>!m.bacentaShepherd&&['1','2','3'].includes(m.commitment||'1')&&(_fuArea==='all'||m.area===_fuArea));
+  if(unassigned.length&&_fuShepherd==='all'){
+    const u1=unassigned.filter(m=>m.commitment==='1'),u2=unassigned.filter(m=>m.commitment==='2'),u3=unassigned.filter(m=>m.commitment==='3');
+    out+='<div style="background:#fff;border-radius:14px;border:2px solid #9aaa9a;overflow:hidden;margin-bottom:20px">'+
+      '<div style="background:#9aaa9a;padding:14px 20px"><div style="font-size:16px;font-weight:700;color:#fff">No Shepherd Assigned</div></div>'+
+      '<div style="padding:18px">'+
+      levelSection(u1,1,'Level 1 — Strong Christian Training','#fde8d8','#7a3010',DAG_L1)+
+      levelSection(u2,2,'Level 2 — Bible School Training','#fff3cd','#7a5c00',DAG_L2)+
+      levelSection(u3,3,'Level 3 — Shepherds Training','#d4edda','#1a5c2e',DAG_L3)+
+      '</div></div>';
+  }
+  if(!out)out='<div class="card empty" style="padding:40px">No members found for these filters.</div>';
+  document.getElementById('followup-content').innerHTML=out;
+}
+function renderAll(){renderMemberList();renderPipeline();}
+if(!members.length){
+  members=[
+    {id:'1',num:'001',firstName:'Amara',surname:'Boateng',age:'28',dob:'1997-03-14',address:'Beethovenstraat 12, Amsterdam',area:'Amsterdam Zuid',commitment:'3'},
+    {id:'2',num:'002',firstName:'David',surname:'Mensah',age:'34',dob:'1991-07-22',address:'Waalstraat 45, Amsterdam',area:'Amsterdam Zuid',commitment:'4'},
+    {id:'3',num:'003',firstName:'Grace',surname:'Owusu',age:'22',dob:'2003-11-05',address:'Anton de Komplein 8, Amsterdam',area:'Amsterdam Zuidoost',commitment:'1'},
+    {id:'4',num:'004',firstName:'Emmanuel',surname:'Asante',age:'41',dob:'1984-01-30',address:'Karspeldreef 3, Amsterdam',area:'Amsterdam Zuidoost',commitment:'2'}
+  ];nextNum=5;saveData();
+}
+renderAreaSelects();renderPipelineTabs();renderAll();
+if(members.length)loadMember(members[0].id);
+else document.getElementById('memberNumDisplay').textContent='#'+pad(nextNum);
+</script>
+</body>
+</html>
